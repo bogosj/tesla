@@ -1,8 +1,10 @@
 package tesla
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"testing"
 
 	. "github.com/smartystreets/goconvey/convey"
@@ -103,4 +105,24 @@ func TestStatesSpecError(t *testing.T) {
 		_, err := vehicle.Data()
 		So(err, ShouldNotBeNil)
 	})
+}
+
+func TestTimeMsecUnmarshalJSON(t *testing.T) {
+	for _, msec := range []int64{1700000000123, 1700000000000, 1, 0, -123} {
+		var got timeMsec
+		if err := json.Unmarshal([]byte(strconv.FormatInt(msec, 10)), &got); err != nil {
+			t.Fatalf("unmarshal %d: %v", msec, err)
+		}
+		if got.UnixMilli() != msec {
+			t.Errorf("unmarshal %d: got %d (%v)", msec, got.UnixMilli(), got.Time)
+		}
+	}
+
+	var got timeMsec
+	if err := json.Unmarshal([]byte("1700000000123"), &got); err != nil {
+		t.Fatal(err)
+	}
+	if got.Nanosecond() != 123000000 {
+		t.Errorf("nanosecond part = %d, want 123000000", got.Nanosecond())
+	}
 }

@@ -252,7 +252,7 @@ func (t *timeMsec) UnmarshalJSON(b []byte) error {
 	if err != nil {
 		return err
 	}
-	t.Time = (time.Unix(i/1000, i%1000))
+	t.Time = time.UnixMilli(i)
 	return nil
 }
 
